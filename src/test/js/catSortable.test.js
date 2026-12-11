@@ -103,3 +103,30 @@ test('clicking a header sorts the rows and stores the preference', () => {
       view.sessionStorage.getItem('catts_direction::http://localhost/jenkins/view/MyView/::0'),
       '0:up');
 });
+
+function makeNestedView() {
+  const category = (name, parent = '') =>
+      makeJobRow('category_' + name, name, {categoryRole: 'category', category: name, 'data-parent-category': parent});
+  const child = (name, parent) => makeJobRow('job_' + name, name, {categoryRole: 'child', category: parent});
+  return makeView([makeHeaderCell('Name')], [
+    category('B'),
+    child('b2', 'B'),
+    child('b1', 'B'),
+    category('B/Sub', 'B'),
+    child('s', 'B/Sub'),
+    makeJobRow('job_a', 'a'),
+  ]);
+}
+
+test('sorting keeps every row below its category and sorts siblings only', () => {
+  const view = makeNestedView();
+  view.sessionStorage.setItem('catts_direction::http://localhost/jenkins/view/MyView/::0', '0:down');
+  const Sortable = loadScript(view.document, view.sessionStorage);
+
+  new Sortable(view.table);
+  assert.deepEqual(displayedNames(view), ['a', 'B', 'B/Sub', 's', 'b1', 'b2']);
+
+  view.appended.length = 0;
+  view.table.rows[0].cells[0].firstChild.onclick();
+  assert.deepEqual(displayedNames(view), ['B', 'b2', 'b1', 'B/Sub', 's', 'a']);
+});

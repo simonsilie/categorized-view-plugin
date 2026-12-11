@@ -13,3 +13,16 @@ tr.childJobRow > td:nth-of-type(2) {
   border-bottom-left-radius: var(--table-row-border-radius);
   border-top-left-radius: var(--table-row-border-radius);
 }
+
+/* Shrink the toggle column to the button and pad it evenly, so its width does not change on expand. */
+table.categorizedSortable > thead > tr > th:first-of-type,
+table.categorizedSortable > tbody > tr > td:first-of-type {
+  width: 1px;
+  padding: var(--table-padding);
+}
+
+/* 1.6rem is the default cell padding of .jenkins-table. */
+tr.categoryJobRow > td.categoryName,
+tr.childJobRow > td:has(> a.jenkins-table__link) {
+  padding-left: calc(1.6rem + var(--cat-nest-level, 0) * 1.5rem);
+}

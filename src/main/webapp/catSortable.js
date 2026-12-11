@@ -191,25 +191,15 @@ var CategorizedSortable = (function () {
                 return 1;
             }
 
-            var rows = this.getDataRows();
-            rows.sort(function (a, b) {
+            var compare = function (a, b) {
                 var x = rowPos(a) - rowPos(b);
                 if (x != 0) return x;
 
-                var aCell = this.getCell(a, column);
-                var bCell = this.getCell(b, column);
+                return s(this.extractData(a.cells[column]),
+                    this.extractData(b.cells[column]));
+            }.bind(this);
 
-                var aCategory = a.getAttribute("category");
-                var bCategory = b.getAttribute("category");
-                if (aCategory != null && aCategory == bCategory) {
-                    return -1;
-                }
-
-                return s(this.extractData(aCell),
-                    this.extractData(bCell));
-            }.bind(this));
-
-            rows.forEach(function (e) {
+            this.sortHierarchically(this.getDataRows(), compare).forEach(function (e) {
                 this.table.tBodies[0].appendChild(e);
             }.bind(this));
 
@@ -219,14 +209,43 @@ var CategorizedSortable = (function () {
             });
         },
 
-        getCell: function (a, columnNumber) {
-            if (a.getAttribute("categoryRole") == "child") {
-                var groupId = "category_" + a.getAttribute("category");
-                var categoryRow = document.getElementById(groupId);
-                return categoryRow.cells[columnNumber]
-            }
+        /**
+         * Sorts siblings only, so every row stays directly below its category row.
+         */
+        sortHierarchically: function (rows, compare) {
+            var categories = new Set();
+            rows.forEach(function (row) {
+                if (row.getAttribute("categoryRole") == "category") {
+                    categories.add(row.getAttribute("category"));
+                }
+            });
 
-            return a.cells[columnNumber];
+            var childrenByParent = new Map();
+            rows.forEach(function (row) {
+                var parent = this.getParentCategory(row);
+                if (!categories.has(parent)) parent = null;
+                if (!childrenByParent.has(parent)) childrenByParent.set(parent, []);
+                childrenByParent.get(parent).push(row);
+            }.bind(this));
+
+            var sorted = [];
+            function appendSorted(parent) {
+                (childrenByParent.get(parent) || []).sort(compare).forEach(function (row) {
+                    sorted.push(row);
+                    if (row.getAttribute("categoryRole") == "category") {
+                        appendSorted(row.getAttribute("category"));
+                    }
+                });
+            }
+            appendSorted(null);
+            return sorted;
+        },
+
+        getParentCategory: function (row) {
+            var role = row.getAttribute("categoryRole");
+            if (role == "child") return row.getAttribute("category");
+            if (role == "category") return row.getAttribute("data-parent-category") || null;
+            return null;
         },
 
         getIndexOfSortableTable: function () {

@@ -41,7 +41,7 @@ THE SOFTWARE.
   </j:if>  
   <j:if test="${view.isGroupTopLevelItem(job)}">
     <st:adjunct includes="lib.categorizedview.categorized-view-row"/>
-    <tr id="category_${job.name}" class="${job.disabled?'disabledJob':null} job-status-${job.iconColor.iconName} categoryJobRow" category="${job.name}" categoryRole="category" data-view="${view.getViewName()}" data-jobgroup="${view.getGroupClassFor(job)}">
+    <tr id="category_${job.name}" class="${groupClasses} ${job.disabled?'disabledJob':null} job-status-${job.iconColor.iconName} categoryJobRow" category="${job.name}" categoryRole="category" data-parent-category="${parentJob.name}" data-ancestors="${groupClasses}" data-view="${view.getViewName()}" data-jobgroup="${view.getGroupClassFor(job)}" style="--cat-nest-level: ${job.nestLevel}">
       <td>
         <button type="button" id="handle_${view.getGroupClassFor(job)}" class="jenkins-button jenkins-button--tertiary section-toggle-icon" aria-label="${%toggleCategory(job.displayName)}" aria-expanded="false">
           <l:icon class="icon16x16" src="symbol-chevron-down" />
@@ -50,7 +50,7 @@ THE SOFTWARE.
       <j:forEach var="col" items="${columnExtensions}">
         <j:choose>
           <j:when test="${view.isNameOnlyColumnOnCategoryHeader(col)}">
-            <td style="${job.css}"><l:breakable value="${job.displayName}"/></td>
+            <td class="categoryName" style="${job.css}"><l:breakable value="${job.displayName}"/></td>
           </j:when>
           <j:when test="${view.isWeatherColumnOnCategoryHeader(col)}">
             <td class="jenkins-table__cell--tight jenkins-table__icon healthReport" data="${job.buildHealth.score}">
@@ -85,6 +85,6 @@ THE SOFTWARE.
         <st:nbsp/>
       </td>
     </tr>
-    <c:nestedProjectsView parentJob="${job}" jobs="${job.groupItems}" />
+    <c:nestedProjectsView parentJob="${job}" jobs="${job.groupItems}" groupClasses="${groupClasses} ${view.getGroupClassFor(job)}" />
   </j:if>
 </j:jelly>
