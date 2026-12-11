@@ -220,9 +220,8 @@ var CategorizedSortable = (function () {
         },
 
         getCell: function (a, columnNumber) {
-            if (a.id.match(/^job_/)) {
+            if (a.getAttribute("categoryRole") == "child") {
                 var groupId = "category_" + a.getAttribute("category");
-                console.log("GROUP ID " + groupId);
                 var categoryRow = document.getElementById(groupId);
                 return categoryRow.cells[columnNumber]
             }
